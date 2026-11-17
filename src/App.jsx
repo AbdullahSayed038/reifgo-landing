@@ -10,6 +10,7 @@ import ChatWidget from "./components/ChatWidget.jsx";
 import { LeadModalProvider } from "./components/LeadModal.jsx";
 import LegalPage from "./pages/LegalPage.jsx";
 import AppListingRedirect from "./pages/AppListingRedirect.jsx";
+import NotFound from "./pages/NotFound.jsx";
 import { setRouteMeta } from "./lib/seo.js";
 import { trackPageView } from "./lib/analytics.js";
 
@@ -101,6 +102,7 @@ export default function App() {
               </Suspense>
             }
           />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
       {/* Sits outside the fading wrapper so the launcher stays put across

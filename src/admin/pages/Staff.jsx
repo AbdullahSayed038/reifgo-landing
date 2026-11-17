@@ -478,7 +478,7 @@ export default function Staff() {
                   ? editing.has_password
                     ? "Leave blank to keep their current password."
                     : "They can't sign in until a password is set."
-                  : "At least 8 characters. They can change it from Account settings."
+                  : "10+ characters with upper and lower case, a number and a symbol. They can change it from Account settings."
               }
             />
             {(!editing.id || form.password) && (

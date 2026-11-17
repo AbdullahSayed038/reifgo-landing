@@ -30,6 +30,7 @@ import ForgotPassword from "./pages/ForgotPassword.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import Staff from "./pages/Staff.jsx";
 import Activity from "./pages/Activity.jsx";
+import NotFound from "./pages/NotFound.jsx";
 
 // The CMS. Mounted lazily at /admin/* — see src/App.jsx.
 export default function AdminApp() {
@@ -75,6 +76,7 @@ export default function AdminApp() {
             <Route path="team" element={<Team />} />
             <Route path="users" element={<Users />} />
             <Route path="users/:id" element={<InvestorDetail />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
         </DesignProvider>

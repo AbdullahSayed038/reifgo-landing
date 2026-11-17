@@ -46,6 +46,7 @@ export default function Login() {
           onChange={(e) => setUsername(e.target.value)}
         />
         <PasswordInput
+          aria-label="Password"
           autoComplete="current-password"
           placeholder="Password"
           value={password}

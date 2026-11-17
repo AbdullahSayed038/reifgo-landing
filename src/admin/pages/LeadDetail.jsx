@@ -26,6 +26,7 @@ const TL_ICON = { creation: "＋", assignment: "⇄", status: "✓", note: "✎"
 export default function LeadDetail() {
   const { id } = useParams();
   const [lead, setLead] = useState(null);
+  const [loadError, setLoadError] = useState(null);
   const [brokers, setBrokers] = useState([]);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +37,11 @@ export default function LeadDetail() {
   const canAssign = can("leads_assign", session);
 
   useEffect(() => {
-    api.get(`/admin/leads/${id}`).then(setLead).catch((e) => toast.error(e.message));
+    setLoadError(null);
+    api
+      .get(`/admin/leads/${id}`)
+      .then(setLead)
+      .catch((e) => setLoadError(e.status === 404 || e.status === 400 ? "missing" : e.message));
     if (can("leads_assign", session)) api.get("/admin/brokers").then(setBrokers).catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -76,7 +81,19 @@ export default function LeadDetail() {
     return (
       <>
         <nav className="adm-crumbs"><Link to="/admin/leads">Leads</Link><span>/</span><span>…</span></nav>
-        <p className="adm-panel__empty">Loading…</p>
+        {loadError === "missing" ? (
+          <section className="adm-panel">
+            <div className="adm-panel__empty">
+              <strong>Lead not found</strong>
+              <p>It may have been removed, or it isn't one of yours.</p>
+              <Link className="adm-btn adm-btn--ghost adm-btn--sm" to="/admin/leads">Back to Leads</Link>
+            </div>
+          </section>
+        ) : loadError ? (
+          <p className="adm-panel__empty">{loadError}</p>
+        ) : (
+          <p className="adm-panel__empty">Loading…</p>
+        )}
       </>
     );
   }
@@ -170,6 +187,7 @@ export default function LeadDetail() {
 
             <form className="adm-note-form" onSubmit={addNote}>
               <textarea
+                aria-label="Note"
                 placeholder="Log a call, note next steps…"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -269,6 +287,7 @@ export default function LeadDetail() {
               {canAssign ? (
                 <div className="adm-assign">
                   <select
+                    aria-label="Assign to"
                     value={lead.assigned_broker_id ?? ""}
                     disabled={busy}
                     onChange={(e) => assign(e.target.value)}

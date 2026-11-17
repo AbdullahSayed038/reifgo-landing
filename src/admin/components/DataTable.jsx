@@ -106,6 +106,7 @@ export default function DataTable({
           <input
             className="adm-search"
             type="search"
+            aria-label={searchPlaceholder || "Search"}
             placeholder={searchPlaceholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}

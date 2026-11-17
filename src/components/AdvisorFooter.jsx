@@ -6,7 +6,7 @@ export default function AdvisorFooter() {
   return (
     <footer className="adf">
       <div className="adf__left">
-        <span className="adf__copy">© 2024 REIFGO AI Advisors</span>
+        <span className="adf__copy">© {new Date().getFullYear()} REIFGO AI Advisors</span>
         <Link to="/privacy" className="adf__link">Privacy Protocol</Link>
         <Link to="/terms" className="adf__link">Terms of Service</Link>
       </div>

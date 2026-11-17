@@ -12,6 +12,7 @@ export default function Switch({ label, description, checked, onChange, disabled
       <input
         type="checkbox"
         role="switch"
+        aria-label={typeof label === "string" ? label : undefined}
         className="adm-switch__input"
         checked={!!checked}
         disabled={disabled}

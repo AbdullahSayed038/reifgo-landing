@@ -34,7 +34,7 @@ export default function Forum() {
         <header className="forum__head" data-reveal>
           <p className="eyebrow">Flagship Event</p>
           <h2 className="heading h2 forum__title">
-            The Global Real Estate Investment Forum 2025
+            The Global Real Estate Investment Forum
           </h2>
         </header>
 

@@ -284,3 +284,11 @@ button.achat__prop-link {
     transform: none;
   }
 }
+
+/* Keyboard focus: a clear 2px brand ring instead of the browser's 1px default. */
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Tap targets (audit 7.3): footer links, header links and insight filter chips. */
+.ftr__link { display: inline-flex; align-items: center; min-height: 28px; }
+.hdr__link { min-height: 32px; display: inline-flex; align-items: center; }
+.ins-filter { min-height: 36px; }

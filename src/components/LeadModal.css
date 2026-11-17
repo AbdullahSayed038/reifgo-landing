@@ -179,3 +179,13 @@
     padding: 2rem 1.5rem 1.5rem;
   }
 }
+
+/* Inline field errors (replaces the browser's bubbles). */
+.lm__field-error {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: #b42318;
+}
+.lm__field [aria-invalid="true"] {
+  border-color: #b42318;
+}

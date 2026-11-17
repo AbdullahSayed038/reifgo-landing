@@ -21,7 +21,9 @@ export function MobileBurger({ onOpen }) {
 export function MobileDrawer({ open, onClose, links, active, cta }) {
   const openLead = useLeadModal();
   return (
-    <div className={`hdr__drawer${open ? " is-open" : ""}`} aria-hidden={!open}>
+    // inert while closed: aria-hidden alone left the six links in the tab order
+    // on desktop (audit REIFGO-WEB-06). React 18 needs the string form.
+    <div className={`hdr__drawer${open ? " is-open" : ""}`} aria-hidden={!open} inert={open ? undefined : ""}>
       <div className="hdr__scrim" onClick={onClose} />
       <aside className="hdr__panel" role="dialog" aria-modal="true" aria-label="Menu">
         <div className="hdr__panel-top">

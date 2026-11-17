@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
+import { PASSWORD_HINT, passwordProblem } from "../credentials.js";
 import PasswordInput from "../components/PasswordInput.jsx";
 
 // Where the emailed link lands: /admin/reset-password?token=…
@@ -12,11 +13,22 @@ export default function ResetPassword() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // null: checking; true/false from the server. An older server without the
+  // check (404) just shows the form, as before.
+  const [valid, setValid] = useState(token ? null : false);
+
+  useEffect(() => {
+    if (!token) return;
+    api
+      .post("/admin/auth/reset-password/check", { token })
+      .then((r) => setValid(!!r?.valid))
+      .catch(() => setValid(true));
+  }, [token]);
 
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
-    if (password.length < 8) return setError("Use at least 8 characters");
+    if (passwordProblem(password)) return setError(passwordProblem(password));
     if (password !== confirm) return setError("The two passwords don't match");
     setBusy(true);
     setError("");
@@ -39,6 +51,13 @@ export default function ResetPassword() {
             <p>This link is missing its code. Open the link from the email again, or ask for a new one.</p>
             <Link className="adm-login__link" to="/admin/forgot-password">Send a new link</Link>
           </>
+        ) : valid === null ? (
+          <p>Checking your link…</p>
+        ) : valid === false ? (
+          <>
+            <p>This link has expired. Ask for a new one.</p>
+            <Link className="adm-btn adm-btn--primary" to="/admin/forgot-password">Send a new link</Link>
+          </>
         ) : done ? (
           <>
             <p className="adm-login__ok">Your password has been changed. You can sign in with it now.</p>
@@ -46,7 +65,7 @@ export default function ResetPassword() {
           </>
         ) : (
           <>
-            <p>At least 8 characters.</p>
+            <p>{PASSWORD_HINT}</p>
             <PasswordInput
               autoFocus
               autoComplete="new-password"

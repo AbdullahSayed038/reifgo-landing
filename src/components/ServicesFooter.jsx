@@ -116,7 +116,7 @@ export default function ServicesFooter({ tone = "light" }) {
 
         <div className="sftr__bottom">
           <p className="sftr__copy">
-            © 2024 REIFGO Ltd. Registered in England &amp; Wales. London
+            © {new Date().getFullYear()} REIFGO Ltd. Registered in England &amp; Wales. London
             Headquarters.
           </p>
           <div className="sftr__legal-links">

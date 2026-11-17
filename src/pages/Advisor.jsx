@@ -137,6 +137,7 @@ export default function Advisor() {
 
   return (
     <div className="adp">
+      <h1 className="sr-only">REIFGO AI Advisor</h1>
       <AdvisorHeader onAccountClick={() => setSidebarOpen(true)} />
       <div className="adp__body">
         {sidebarOpen && <div className="ads__scrim" onClick={() => setSidebarOpen(false)} />}

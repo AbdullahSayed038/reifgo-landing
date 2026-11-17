@@ -5,6 +5,7 @@ import { useToast } from "../components/Toast.jsx";
 import { fmtDate } from "../contentUtils.js";
 import { timeAgo } from "../leadUtils.js";
 import { COMMON_CURRENCIES, currencyName, ORIGINAL, useCurrency } from "../currency.jsx";
+import { PASSWORD_HINT, passwordProblem } from "../credentials.js";
 
 // Account settings: reached by clicking your name in the sidebar.
 export default function Account() {
@@ -55,7 +56,7 @@ export default function Account() {
   const savePassword = async (e) => {
     e.preventDefault();
     if (busy) return;
-    if (pw.next.length < 8) return toast.error("A new password needs at least 8 characters");
+    if (passwordProblem(pw.next)) return toast.error(passwordProblem(pw.next));
     if (pw.next !== pw.confirm) return toast.error("The two new passwords don't match");
     setBusy(true);
     try {
@@ -193,7 +194,7 @@ export default function Account() {
             <header className="adm-panel__head"><h2>Password</h2></header>
             <div className="adm-form-grid">
               <FormField label="Current password" type="password" value={pw.current} onChange={setP("current")} span={2} />
-              <FormField label="New password" type="password" value={pw.next} onChange={setP("next")} hint="At least 8 characters." />
+              <FormField label="New password" type="password" value={pw.next} onChange={setP("next")} hint={PASSWORD_HINT} />
               <FormField label="New password again" type="password" value={pw.confirm} onChange={setP("confirm")} />
             </div>
             <footer className="adm-form-actions" style={{ marginTop: 16 }}>

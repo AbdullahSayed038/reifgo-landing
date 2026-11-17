@@ -4047,3 +4047,11 @@ button.adm-stat {
   font-size: 12px;
   color: var(--adm-muted);
 }
+
+/* Phone tap targets (audit REIFGO-CMS-04): breadcrumbs, the V1 / V2 switch and
+   "Forgot password?" were 19-23px tall. */
+@media (max-width: 780px) {
+  .adm-crumbs a { display: inline-flex; align-items: center; min-height: 40px; }
+  .adm-design-switch__seg button { min-height: 36px; padding: 6px 14px; }
+  .adm-login__link { display: inline-flex; align-items: center; min-height: 40px; }
+}

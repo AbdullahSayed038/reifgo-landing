@@ -26,7 +26,7 @@ const SOCIAL = [
 export default function Footer() {
   return (
     <footer className="ftr">
-      <div className="ftr__top container">
+      <div className="ftr__top">
         <div className="ftr__brand">
           <span className="ftr__logo">
             <svg
@@ -91,7 +91,7 @@ export default function Footer() {
             Creating Opportunities Worldwide.
           </p>
           <div className="ftr__meta">
-            <span>© 2025 REIFGO. All rights reserved. Global Headquarters: London.</span>
+            <span>© {new Date().getFullYear()} REIFGO. All rights reserved. Global Headquarters: London.</span>
             <span className="ftr__cities">
               <b>London</b> <i>|</i> <b>Dubai</b> <i>|</i> <b>New York</b>
             </span>

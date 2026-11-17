@@ -30,7 +30,7 @@ export default function AdvisorSidebar({ className = "", onClose, onNavigate }) 
         </span>
         <div className="ads__id">
           <span className="ads__name">Global Advisor</span>
-          <span className="ads__tier">Accredited Tier</span>
+          <span className="ads__tier">REIFGO AI</span>
         </div>
       </div>
 

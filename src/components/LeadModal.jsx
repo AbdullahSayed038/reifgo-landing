@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useRef } from "react";
 import { sendWebsiteLead } from "../lib/contentApi.js";
 import { trackEvent } from "../lib/analytics.js";
 import { budgetOptions, getGeo, getRates } from "../lib/geo.js";
@@ -76,11 +76,18 @@ export const useLeadModal = () => useContext(LeadModalContext);
 
 export function LeadModalProvider({ children }) {
   const [state, setState] = useState(null);
-  const open = useCallback(
-    (next, context = {}) => setState({ intent: COPY[next] ? next : "contact", ...context }),
-    [],
-  );
-  const close = useCallback(() => setState(null), []);
+  // The button that opened the form gets focus back when it closes (keyboard users).
+  const opener = useRef(null);
+  const open = useCallback((next, context = {}) => {
+    opener.current = document.activeElement;
+    setState({ intent: COPY[next] ? next : "contact", ...context });
+  }, []);
+  const close = useCallback(() => {
+    setState(null);
+    const el = opener.current;
+    opener.current = null;
+    if (el && typeof el.focus === "function") setTimeout(() => el.focus(), 0);
+  }, []);
 
   return (
     <LeadModalContext.Provider value={open}>
@@ -111,6 +118,8 @@ export default function LeadModal({ intent, event, onClose }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  // Field errors show under each field after the first submit (not the browser's bubbles).
+  const [tried, setTried] = useState(false);
   const copy = COPY[intent] ?? COPY.contact;
   const [budgets, setBudgets] = useState(() => budgetOptions(null, null));
 
@@ -147,9 +156,32 @@ export default function LeadModal({ intent, event, onClose }) {
   const isValuation = intent === "valuation";
   const isDeveloper = intent === "developer_meeting";
 
+  const problems = {
+    name: !form.name.trim() ? "Add your name." : "",
+    email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) ? "Enter a valid email, like name@company.com." : "",
+    company: isDeveloper && !form.company.trim() ? "Add the company name." : "",
+    country: isEvent && !form.country.trim() ? "Add your country." : "",
+    budget: isEvent && !form.budget ? "Choose a budget." : "",
+    property_details: isValuation && !form.property_details.trim() ? "Describe the property in a few words." : "",
+    message: intent === "contact" && !form.message.trim() ? "Add a short message." : "",
+  };
+  const fieldError = (key) =>
+    tried && problems[key] ? (
+      <small className="lm__field-error" id={`lm-err-${key}`}>
+        {problems[key]}
+      </small>
+    ) : null;
+  const invalid = (key) => (tried && problems[key] ? { "aria-invalid": true, "aria-describedby": `lm-err-${key}` } : {});
+
   const submit = async (e) => {
     e.preventDefault();
     if (sending) return;
+    if (Object.values(problems).some(Boolean)) {
+      setTried(true);
+      // Focus the first field that needs attention.
+      setTimeout(() => e.target.querySelector("[aria-invalid=true]")?.focus(), 0);
+      return;
+    }
     setSending(true);
     setError("");
     try {
@@ -208,15 +240,17 @@ export default function LeadModal({ intent, event, onClose }) {
             <h3 className="lm__title heading">{copy.title}</h3>
             <p className="lm__lead">{lead}</p>
 
-            <form className="lm__form" onSubmit={submit}>
+            <form className="lm__form" onSubmit={submit} noValidate>
               <label className="lm__field">
                 <span>{intent === "partner" ? "Full name & company" : "Full name"}</span>
-                <input required autoFocus maxLength={120} value={form.name} onChange={set("name")} placeholder="Your name" />
+                <input required autoFocus maxLength={120} value={form.name} onChange={set("name")} placeholder="Your name" {...invalid("name")} />
+                {fieldError("name")}
               </label>
               <div className="lm__row">
                 <label className="lm__field">
                   <span>Email</span>
-                  <input type="email" required maxLength={200} value={form.email} onChange={set("email")} placeholder="you@company.com" />
+                  <input type="email" required maxLength={200} value={form.email} onChange={set("email")} placeholder="you@company.com" {...invalid("email")} />
+                  {fieldError("email")}
                 </label>
                 <label className="lm__field">
                   <span>Phone</span>
@@ -226,24 +260,27 @@ export default function LeadModal({ intent, event, onClose }) {
               {isDeveloper && (
                 <label className="lm__field">
                   <span>Company</span>
-                  <input required maxLength={120} value={form.company} onChange={set("company")} placeholder="Developer name" />
+                  <input required maxLength={120} value={form.company} onChange={set("company")} placeholder="Developer name" {...invalid("company")} />
+                  {fieldError("company")}
                 </label>
               )}
               {(isEvent || isValuation) && (
                 <div className="lm__row">
                   <label className="lm__field">
                     <span>Country</span>
-                    <input required={isEvent} maxLength={80} value={form.country} onChange={set("country")} placeholder="Where you live" />
+                    <input required={isEvent} maxLength={80} value={form.country} onChange={set("country")} placeholder="Where you live" {...invalid("country")} />
+                    {fieldError("country")}
                   </label>
                   {isEvent ? (
                     <label className="lm__field">
                       <span>Budget</span>
-                      <select required value={form.budget} onChange={set("budget")}>
+                      <select required value={form.budget} onChange={set("budget")} {...invalid("budget")}>
                         <option value="" disabled>Choose…</option>
                         {budgets.map((b) => (
                           <option key={b} value={b}>{b}</option>
                         ))}
                       </select>
+                      {fieldError("budget")}
                     </label>
                   ) : (
                     <label className="lm__field">
@@ -265,7 +302,9 @@ export default function LeadModal({ intent, event, onClose }) {
                     value={form.property_details}
                     onChange={set("property_details")}
                     placeholder="Area, type and size, e.g. Dubai Marina, 2-bed apartment"
+                    {...invalid("property_details")}
                   />
+                  {fieldError("property_details")}
                 </label>
               )}
               {asksInterest(intent) && (
@@ -295,7 +334,9 @@ export default function LeadModal({ intent, event, onClose }) {
                         ? "How can we help?"
                         : "Investment size, timeline, markets…"
                   }
+                  {...invalid("message")}
                 />
+                {fieldError("message")}
               </label>
               {error && (
                 <p className="lm__error" role="alert">

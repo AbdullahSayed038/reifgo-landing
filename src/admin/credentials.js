@@ -22,6 +22,15 @@ export const emailIsChanging = (email, original) => !!String(email ?? "").trim()
  * options: { originalEmail, emailRequired, passwordRequired, checkEmail }
  *   checkEmail: false when the form doesn't send the email (e.g. read-only).
  */
+/** Same rule as the server (common/strong-password.ts). Team accounts can open passports. */
+export const PASSWORD_HINT = "10+ characters with upper and lower case, a number and a symbol.";
+export function passwordProblem(password) {
+  if (password.length < 10 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return "Use 10+ characters with upper and lower case, a number and a symbol";
+  }
+  return "";
+}
+
 export function credentialErrors(values, { originalEmail = "", emailRequired = false, passwordRequired = false, checkEmail = true } = {}) {
   const errors = {};
   const email = String(values.email ?? "").trim();
@@ -38,8 +47,8 @@ export function credentialErrors(values, { originalEmail = "", emailRequired = f
   const password = values.password ?? "";
   if (!password) {
     if (passwordRequired) errors.password = "Set a password";
-  } else if (password.length < 8) {
-    errors.password = "Use at least 8 characters";
+  } else if (passwordProblem(password)) {
+    errors.password = passwordProblem(password);
   } else if (password !== (values.passwordAgain ?? "")) {
     errors.passwordAgain = values.passwordAgain ? "The two passwords don't match" : "Type the password again to confirm it";
   }
