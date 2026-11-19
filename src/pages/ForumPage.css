@@ -1094,11 +1094,13 @@
   }
 }
 
+/* The form spaces its fields 48px apart; the consent line belongs to the last
+   field, so it sits half that distance under it. */
 .fm-consent {
   display: flex;
   gap: 0.6rem;
   align-items: flex-start;
-  margin-top: 1rem;
+  margin-top: -1.5rem;
   font-size: 0.8125rem;
   line-height: 1.45;
   cursor: pointer;

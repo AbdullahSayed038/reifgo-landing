@@ -559,7 +559,7 @@ export default function PropertyForm() {
       <form className="adm-form" onSubmit={submit} noValidate>
         <section className="adm-panel">
           <header className="adm-panel__head"><h2>Details</h2></header>
-          <div style={{ padding: "0 20px" }}>
+          <div style={{ marginBottom: 14 }}>
             <Switch
               label="Demo listing"
               description="Shows a DEMO watermark in the app. Every demo listing is removed on go-live day."

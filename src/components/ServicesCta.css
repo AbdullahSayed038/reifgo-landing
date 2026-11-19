@@ -34,10 +34,30 @@
   padding: 1.25rem 3rem; /* 20px 48px */
 }
 
+/* Secondary forms sit right under the main button as one group: the box's own
+   16px gap above, 12px between them. */
 .scta__more {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
-  margin-top: 1rem;
+}
+.scta__btn-alt {
+  padding: 1rem 1.75rem;
+}
+@media (max-width: 600px) {
+  .scta__more {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 22rem;
+  }
+  .scta__btn-alt {
+    white-space: normal;
+  }
+  /* One column of equal-width buttons on a phone. */
+  .scta__btn {
+    width: 100%;
+    max-width: 22rem;
+  }
 }

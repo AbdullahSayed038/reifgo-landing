@@ -204,11 +204,11 @@ export default function EventForm() {
             <h2>Status</h2>
             <EventStatus value={status.status} />
           </header>
-          <div style={{ padding: "0 20px 18px", display: "grid", gap: 12 }}>
+          <div style={{ display: "grid", gap: 12 }}>
             <p className="adm-muted" style={{ margin: 0 }}>
               {status.status === "draft" && "Only the team can see it. Save your changes, then send it for approval."}
               {status.status === "pending" && `Sent for approval${status.submitted_by ? ` by ${status.submitted_by}` : ""}. Not public yet.`}
-              {status.status === "published" && `Live on the app and website${status.published_by ? `. Published by ${status.published_by}` : ""}.`}
+              {status.status === "published" && `Live in the app${status.published_by ? `. Published by ${status.published_by}` : ""}.`}
               {status.status === "cancelled" && "Cancelled. It's off the list; its page tells people it was cancelled."}
             </p>
             {status.review_note && status.status === "draft" && (
