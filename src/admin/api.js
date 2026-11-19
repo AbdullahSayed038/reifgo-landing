@@ -40,7 +40,8 @@ export const AREA_GROUPS = [
   {
     label: "Content",
     areas: [
-      { key: "events", label: "Events" },
+      { key: "events", label: "Events (create and edit drafts)" },
+      { key: "events_approve", label: "Approve and publish events" },
       { key: "insights", label: "Insights" },
       { key: "forum", label: "Forum" },
     ],
@@ -147,7 +148,8 @@ const SECTION_AREAS = {
   developers: ["developers", "add_developers"],
   properties: ["developers", "add_developers"],
   amenities: ["developers", "add_developers"],
-  events: ["events"],
+  events: ["events", "events_approve"],
+  newsletter: ["insights"],
   insights: ["insights"],
   categories: ["insights"],
   summit: ["forum"],

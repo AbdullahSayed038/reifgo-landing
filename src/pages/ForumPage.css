@@ -1093,3 +1093,19 @@
     padding: 3rem;
   }
 }
+
+.fm-consent {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.fm-consent input {
+  margin-top: 0.15rem;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}

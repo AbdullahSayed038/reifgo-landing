@@ -3,8 +3,8 @@ import "./AdvisorAI.css";
 
 const FEATURES = [
   "Hyper-local market volatility analysis",
-  "24/7 cross-border compliance checks",
-  "Automated portfolio rebalancing suggestions",
+  "Answers about listings, yields and markets",
+  "Hands you to the REIFGO team when you're ready",
 ];
 
 export default function AdvisorAI() {
@@ -17,9 +17,9 @@ export default function AdvisorAI() {
             REIFGO AI: Your Private Portfolio Desk
           </h2>
           <p className="ai__lead">
-            Leverage generative intelligence trained on decades of global
-            property transactions. Instant feasibility reports, yield
-            forecasting, and risk modeling.
+            Ask about the listings, the yields and the markets we cover, and
+            get a straight answer. When you want to go further, our team takes
+            it from there.
           </p>
           <ul className="ai__list">
             {FEATURES.map((f) => (

@@ -4,7 +4,7 @@ import Header from "../components/Header.jsx";
 // The Insights and Forum frames in Figma (198:191, 198:713) use the
 // Services footer with the newsletter column.
 import Footer from "../components/ServicesFooter.jsx";
-import { fetchCategories, fetchInsights } from "../lib/contentApi.js";
+import { fetchCategories, fetchInsights, NEWSLETTER_CONSENT, subscribeNewsletter } from "../lib/contentApi.js";
 import { initReveal } from "../lib/reveal.js";
 import useCarousel from "../lib/useCarousel.js";
 import SlowLoadingNote from "../components/SlowLoadingNote.jsx";
@@ -59,6 +59,7 @@ export default function Insights() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [error, setError] = useState("");
   const [briefingNotice, setBriefingNotice] = useState("");
+  const [briefingOptIn, setBriefingOptIn] = useState(false);
   const hub = useCarousel();
 
   useEffect(() => {
@@ -280,18 +281,24 @@ export default function Insights() {
           <div className="ins-briefing__inner" data-reveal>
             <h2 className="ins-briefing__title">Strategic Briefing</h2>
             <p className="ins-briefing__sub">
-              Join 45,000+ industry leaders who receive our weekly analysis on the
-              intersection of institutional real estate and the digital future.
+              Our analysis of institutional real estate and the digital future, by
+              email.
             </p>
             <form
               className="ins-briefing__form"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                // There's no newsletter endpoint yet. Saying so beats a fake
-                // success message that quietly drops every address.
-                setBriefingNotice(
-                  "Newsletter delivery isn't connected yet — no address has been stored.",
-                );
+                // Stored with the opt-in; sending gets connected later (Syed, Nov 18).
+                if (!briefingOptIn) return setBriefingNotice("Please tick the box to sign up.");
+                const email = e.currentTarget.elements.namedItem("briefing-email").value.trim();
+                try {
+                  await subscribeNewsletter(email);
+                  setBriefingNotice("Thank you, you're signed up.");
+                  setBriefingOptIn(false);
+                  e.target.reset();
+                } catch (err) {
+                  setBriefingNotice(err.message);
+                }
               }}
             >
               <label className="sr-only" htmlFor="briefing-email">
@@ -299,6 +306,7 @@ export default function Insights() {
               </label>
               <input
                 id="briefing-email"
+                name="briefing-email"
                 type="email"
                 required
                 placeholder="Your institutional email"
@@ -311,9 +319,10 @@ export default function Insights() {
                 {briefingNotice}
               </p>
             )}
-            <p className="ins-briefing__legal">
-              By subscribing, you agree to our regulatory disclosures.
-            </p>
+            <label className="ins-briefing__optin">
+              <input type="checkbox" checked={briefingOptIn} onChange={(e) => setBriefingOptIn(e.target.checked)} />
+              <span>{NEWSLETTER_CONSENT}</span>
+            </label>
           </div>
         </section>
       </main>

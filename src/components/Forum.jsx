@@ -1,4 +1,5 @@
 import "./Forum.css";
+import { useLeadModal } from "./LeadModal.jsx";
 
 const ITEMS = [
   {
@@ -28,14 +29,21 @@ const ITEMS = [
 ];
 
 export default function Forum() {
+  const openLead = useLeadModal();
   return (
     <section className="forum section">
       <div className="forum__inner container">
         <header className="forum__head" data-reveal>
-          <p className="eyebrow">Flagship Event</p>
+          <p className="eyebrow">Events</p>
           <h2 className="heading h2 forum__title">
             The Global Real Estate Investment Forum
           </h2>
+          <button
+            className="btn forum__register"
+            onClick={() => openLead("event_registration", { event: "The Global Real Estate Investment Forum" })}
+          >
+            Register for the event
+          </button>
         </header>
 
         <div className="forum__grid">

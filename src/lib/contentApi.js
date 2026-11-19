@@ -78,6 +78,29 @@ export async function sendWebsiteLead(payload) {
   return data;
 }
 
+/** The consent line on every website form (Syed, Nov 18). */
+export const FORM_CONSENT =
+  "I agree that REIFGO may use these details to contact me about this request, as set out in the Privacy Policy.";
+/** Same wording as the server's NEWSLETTER_CONSENT, stored with each sign-up. */
+export const NEWSLETTER_CONSENT =
+  "I agree to receive the REIFGO newsletter by email. I can unsubscribe at any time.";
+
+/** Newsletter sign-ups are stored with their opt-in until sending is connected (Syed, Nov 18). */
+export async function subscribeNewsletter(email) {
+  const res = await fetch(`${BASE}/newsletter`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, source: "website", consent: true }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (res.status === 429) throw new Error("Too many requests just now — please try again in a minute.");
+    const message = Array.isArray(data?.message) ? data.message.join(", ") : data?.message;
+    throw new Error(message || "Could not sign you up. Please try again.");
+  }
+  return data;
+}
+
 export async function requestInvitation(payload) {
   const res = await fetch(`${BASE}/summit/invitations`, {
     method: "POST",

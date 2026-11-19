@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
-import ChannelBadges from "../components/ChannelBadges.jsx";
 import DataTable from "../components/DataTable.jsx";
 import Modal from "../components/Modal.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
+import EventStatus from "../components/EventStatus.jsx";
 import { useToast } from "../components/Toast.jsx";
 
 const fmtDate = (iso) =>
@@ -43,7 +43,7 @@ export default function EventsList() {
       <header className="adm-page-head">
         <div>
           <h1>Events</h1>
-          <p>Forums, roadshows and webinars users can register for.</p>
+          <p>Forums, roadshows and webinars users can register for. New events start as drafts; they go live when the events approver publishes them.</p>
         </div>
         <Link className="adm-btn adm-btn--primary" to="/admin/events/new">
           + New event
@@ -58,10 +58,10 @@ export default function EventsList() {
         onRowClick={(row) => navigate(`/admin/events/${row.id}`)}
         columns={[
           { key: "title", label: "Title" },
+          { key: "status", label: "Status", sortValue: (r) => ["pending", "draft", "published", "cancelled"].indexOf(r.status), render: (r) => <EventStatus value={r.status} />, width: 170 },
           { key: "date", label: "When", render: (r) => fmtDate(r.date) },
           { key: "location", label: "Location", render: (r) => r.location ?? "—" },
           { key: "type", label: "Type", render: (r) => <StatusBadge value={r.type} />, width: 110 },
-          { key: "channels", sortValue: (r) => (r.channels?.app ? 2 : 0) + (r.channels?.website ? 1 : 0), label: "Where", render: (r) => <ChannelBadges channels={r.channels} />, width: 110 },
           { key: "registrations", sortValue: (r) => r._count?.registrations ?? 0, label: "Registered", render: (r) => r._count?.registrations ?? 0, width: 100 },
           {
             key: "actions",

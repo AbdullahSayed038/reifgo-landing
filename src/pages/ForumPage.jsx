@@ -3,7 +3,7 @@ import Header from "../components/Header.jsx";
 // The Insights and Forum frames in Figma (198:191, 198:713) use the
 // Services footer with the newsletter column.
 import Footer from "../components/ServicesFooter.jsx";
-import { fetchSummit, requestInvitation } from "../lib/contentApi.js";
+import { FORM_CONSENT, fetchSummit, requestInvitation } from "../lib/contentApi.js";
 import { initReveal } from "../lib/reveal.js";
 import SummitIcon from "../components/SummitIcon.jsx";
 import useCarousel from "../lib/useCarousel.js";
@@ -90,6 +90,7 @@ export default function ForumPage() {
   const [error, setError] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
   const [stepIndex, setStepIndex] = useState(0);
+  const [consent, setConsent] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [formError, setFormError] = useState("");
@@ -123,6 +124,10 @@ export default function ForumPage() {
       return;
     }
     if (sending) return;
+    if (!consent) {
+      setFormError("Please tick the box so we can contact you about your invitation.");
+      return;
+    }
     setSending(true);
     setFormError("");
 
@@ -146,8 +151,10 @@ export default function ForumPage() {
         ...(form.company.trim() && { company: form.company.trim() }),
         ...(form.role.trim() && { role: form.role.trim() }),
         ...(message && { message }),
+        consent: true,
       });
       setSent(true);
+      setConsent(false);
       setForm(EMPTY_FORM);
       setStepIndex(0);
     } catch (err) {
@@ -159,7 +166,7 @@ export default function ForumPage() {
   if (error) {
     return (
       <>
-        <Header active="Forum" cta="Invest Now" />
+        <Header active="Events" cta="Invest Now" />
         <main className="section container">
           <p className="fm-error">{error}</p>
         </main>
@@ -171,7 +178,7 @@ export default function ForumPage() {
   if (!summit) {
     return (
       <>
-        <Header active="Forum" cta="Invest Now" />
+        <Header active="Events" cta="Invest Now" />
         <main className="fm-loading section container" aria-busy="true">
           <span className="sr-only">Loading summit details…</span>
           <div className="fm-loading__bar" />
@@ -189,7 +196,7 @@ export default function ForumPage() {
 
   return (
     <>
-      <Header active="Forum" cta="Invest Now" />
+      <Header active="Events" cta="Invest Now" />
       <main>
         {/* ---- Hero (Figma 198:267) ---- */}
         <section className="fm-hero">
@@ -440,14 +447,6 @@ export default function ForumPage() {
                   </span>
                   Accredited Investors Only
                 </li>
-                <li>
-                  <span className="fm-invite__point-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M6 3.5h12v9H6zM3.5 12.5h17M7 12.5V21M17 12.5V21M4.5 17h15" />
-                    </svg>
-                  </span>
-                  Limited to 500 Global Delegates
-                </li>
               </ul>
               {summit.venue && (
                 <p className="fm-invite__meta">
@@ -581,6 +580,13 @@ export default function ForumPage() {
                           We confirm every delegate by email before an invitation is issued.
                         </p>
                       </div>
+                    )}
+
+                    {lastStep && (
+                      <label className="fm-consent">
+                        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                        <span>{FORM_CONSENT}</span>
+                      </label>
                     )}
 
                     {formError && (

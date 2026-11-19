@@ -134,3 +134,5 @@
   font-size: var(--fs-md);
   color: #fff;
 }
+
+.forum__register { margin-top: 1.5rem; }

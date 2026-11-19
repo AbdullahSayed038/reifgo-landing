@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, useRef } from "react";
-import { sendWebsiteLead } from "../lib/contentApi.js";
+import { FORM_CONSENT, sendWebsiteLead } from "../lib/contentApi.js";
 import { trackEvent } from "../lib/analytics.js";
 import { budgetOptions, getGeo, getRates } from "../lib/geo.js";
 import "./LeadModal.css";
@@ -108,6 +108,7 @@ const EMPTY = {
   company: "",
   purpose: "Sell",
   property_details: "",
+  consent: false,
 };
 
 // These forms don't ask for an area of interest.
@@ -164,6 +165,7 @@ export default function LeadModal({ intent, event, onClose }) {
     budget: isEvent && !form.budget ? "Choose a budget." : "",
     property_details: isValuation && !form.property_details.trim() ? "Describe the property in a few words." : "",
     message: intent === "contact" && !form.message.trim() ? "Add a short message." : "",
+    consent: !form.consent ? "Please tick the box so we can contact you." : "",
   };
   const fieldError = (key) =>
     tried && problems[key] ? (
@@ -202,6 +204,7 @@ export default function LeadModal({ intent, event, onClose }) {
         ...(isValuation && { purpose: form.purpose }),
         ...(isValuation && form.property_details.trim() && { property_details: form.property_details.trim() }),
         ...(form.message.trim() && { message: form.message.trim() }),
+        consent: true,
       });
       trackEvent("generate_lead", { form: intent });
       setDone(true);
@@ -338,6 +341,17 @@ export default function LeadModal({ intent, event, onClose }) {
                 />
                 {fieldError("message")}
               </label>
+              {/* Consent (Syed, Nov 18): every form says how the details are used. */}
+              <label className="lm__consent">
+                <input
+                  type="checkbox"
+                  checked={form.consent}
+                  onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))}
+                  {...invalid("consent")}
+                />
+                <span>{FORM_CONSENT}</span>
+              </label>
+              {fieldError("consent")}
               {error && (
                 <p className="lm__error" role="alert">
                   {error}

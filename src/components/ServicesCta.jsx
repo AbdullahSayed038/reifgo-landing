@@ -15,6 +15,14 @@ export default function ServicesCta() {
         <button className="btn btn--lg scta__btn" onClick={() => openLead("consultation")}>
           Book a Consultation
         </button>
+        <div className="scta__more">
+          <button className="btn btn--ghost scta__btn-alt" onClick={() => openLead("valuation")}>
+            Request a valuation
+          </button>
+          <button className="btn btn--ghost scta__btn-alt" onClick={() => openLead("developer_meeting")}>
+            Developers: request a meeting
+          </button>
+        </div>
       </div>
     </section>
   );

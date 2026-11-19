@@ -12,6 +12,7 @@ const NAV = [
   { to: "/admin/developers", label: "Developers & Listings", icon: "◈" },
   { to: "/admin/events", label: "Events", icon: "◷" },
   { to: "/admin/insights", label: "Insights", icon: "◪" },
+  { to: "/admin/newsletter", label: "Newsletter", icon: "✉" },
   { to: "/admin/summit", label: "Forum", icon: "◫" },
   { to: "/admin/leads", label: (s) => (can("leads_all", s) ? "Leads" : "My Leads"), icon: "◎" },
   { to: "/admin/team", label: "Sales Team", icon: "◍" },

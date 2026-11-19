@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api, uploadImage } from "../api.js";
+import { api, can, getSession, uploadImage } from "../api.js";
+import EventStatus from "../components/EventStatus.jsx";
 import FormField from "../components/FormField.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { useDragReorder, moveItem } from "../useDragReorder.js";
@@ -24,7 +25,6 @@ const EMPTY = {
   meeting_access_minutes: "",
   property_ids: [],
   developer_ids: [],
-  channels: { app: true, website: true },
 };
 
 // <input type="datetime-local"> wants "YYYY-MM-DDTHH:mm" in local time.
@@ -41,6 +41,9 @@ export default function EventForm() {
   const isNew = !id;
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
+  // Approval state (Syed, Nov 18): draft -> waiting for approval -> published.
+  const [status, setStatus] = useState({ status: "draft", review_note: null, submitted_by: null, published_by: null });
+  const approver = can("events_approve", getSession());
   const [properties, setProperties] = useState([]);
   const [developers, setDevelopers] = useState([]);
   const navigate = useNavigate();
@@ -76,7 +79,8 @@ export default function EventForm() {
     if (isNew) return;
     api
       .get(`/admin/events/${id}`)
-      .then((ev) =>
+      .then((ev) => {
+        setStatus({ status: ev.status, review_note: ev.review_note, submitted_by: ev.submitted_by, published_by: ev.published_by });
         setForm({
           title: ev.title ?? "",
           date: ev.date ? toLocalInput(ev.date) : "",
@@ -98,9 +102,8 @@ export default function EventForm() {
           // The API returns join rows; the form works in plain id lists.
           property_ids: (ev.properties ?? []).map((r) => r.property_id ?? r.property?.id),
           developer_ids: (ev.developers ?? []).map((r) => r.developer_id ?? r.developer?.id),
-          channels: { app: ev.channels?.app ?? true, website: ev.channels?.website ?? true },
-        }),
-      )
+        });
+      })
       .catch((e) => toast.error(e.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -139,13 +142,17 @@ export default function EventForm() {
       // stick.
       property_ids: form.property_ids,
       developer_ids: form.developer_ids,
-      channels: form.channels,
+      // (No app/website switches: events show only in the app, and the server has
+      // never had those fields, so sending them made every save fail.)
     };
 
     try {
       if (isNew) {
-        await api.post("/admin/events", payload);
-        toast.success("Event created");
+        const created = await api.post("/admin/events", payload);
+        toast.success("Draft saved. Send it for approval when it's ready.");
+        setBusy(false);
+        navigate(`/admin/events/${created.id}`);
+        return;
       } else {
         await api.patch(`/admin/events/${id}`, payload);
         toast.success("Event saved");
@@ -155,6 +162,25 @@ export default function EventForm() {
       toast.error(err.message);
       setBusy(false);
     }
+  };
+
+  const step = async (name, message) => {
+    let note;
+    if (name === "send_back") {
+      note = window.prompt("What needs changing? (they see this on the event)") ?? null;
+      if (note === null) return;
+    }
+    if (name === "unpublish" && !window.confirm("Unpublish this event? It disappears from the app and website until it's approved again.")) return;
+    if (name === "cancel" && !window.confirm("Cancel this event? It leaves the list, and its page says it was cancelled.")) return;
+    setBusy(true);
+    try {
+      const ev = await api.post(`/admin/events/${id}/${name}`, note ? { note } : {});
+      setStatus({ status: ev.status, review_note: ev.review_note, submitted_by: ev.submitted_by, published_by: ev.published_by });
+      toast.success(message);
+    } catch (e) {
+      toast.error(e.message);
+    }
+    setBusy(false);
   };
 
   return (
@@ -169,6 +195,58 @@ export default function EventForm() {
           <h1>{isNew ? "New event" : form.title || "Edit event"}</h1>
         </div>
       </header>
+
+      {isNew ? (
+        <p className="adm-note">New events are saved as drafts. Send it for approval when it's ready; it goes live when the events approver publishes it.</p>
+      ) : (
+        <section className="adm-panel">
+          <header className="adm-panel__head">
+            <h2>Status</h2>
+            <EventStatus value={status.status} />
+          </header>
+          <div style={{ padding: "0 20px 18px", display: "grid", gap: 12 }}>
+            <p className="adm-muted" style={{ margin: 0 }}>
+              {status.status === "draft" && "Only the team can see it. Save your changes, then send it for approval."}
+              {status.status === "pending" && `Sent for approval${status.submitted_by ? ` by ${status.submitted_by}` : ""}. Not public yet.`}
+              {status.status === "published" && `Live on the app and website${status.published_by ? `. Published by ${status.published_by}` : ""}.`}
+              {status.status === "cancelled" && "Cancelled. It's off the list; its page tells people it was cancelled."}
+            </p>
+            {status.review_note && status.status === "draft" && (
+              <p className="adm-note adm-note--warn" style={{ margin: 0 }}>Sent back: {status.review_note}</p>
+            )}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {status.status === "draft" && (
+                <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => step("submit", "Sent for approval")}>
+                  Send for approval
+                </button>
+              )}
+              {approver && (status.status === "pending" || status.status === "draft") && (
+                <button type="button" className="adm-btn adm-btn--primary" disabled={busy} onClick={() => step("approve", "Published")}>
+                  Approve and publish
+                </button>
+              )}
+              {approver && status.status === "pending" && (
+                <button type="button" className="adm-btn adm-btn--ghost" disabled={busy} onClick={() => step("send_back", "Sent back")}>
+                  Send back
+                </button>
+              )}
+              {approver && status.status === "published" && (
+                <button type="button" className="adm-btn adm-btn--ghost" disabled={busy} onClick={() => step("unpublish", "Unpublished")}>
+                  Unpublish
+                </button>
+              )}
+              {approver && status.status !== "cancelled" && (
+                <button type="button" className="adm-btn adm-btn--danger" disabled={busy} onClick={() => step("cancel", "Event cancelled")}>
+                  Cancel event
+                </button>
+              )}
+            </div>
+            {!approver && status.status !== "cancelled" && (
+              <p className="adm-muted" style={{ margin: 0, fontSize: 12.5 }}>Only the events approver can publish, unpublish or cancel.</p>
+            )}
+          </div>
+        </section>
+      )}
 
       <form className="adm-form" onSubmit={submit}>
         <section className="adm-panel">
@@ -197,18 +275,6 @@ export default function EventForm() {
               span={2}
             />
             <FormField label="Description" type="textarea" value={form.description} onChange={set("description")} span={2} />
-            <FormField
-              label="Show in the app"
-              type="checkbox"
-              value={form.channels.app}
-              onChange={(v) => setForm((f) => ({ ...f, channels: { ...f.channels, app: v } }))}
-            />
-            <FormField
-              label="Show on the website"
-              type="checkbox"
-              value={form.channels.website}
-              onChange={(v) => setForm((f) => ({ ...f, channels: { ...f.channels, website: v } }))}
-            />
           </div>
         </section>
 

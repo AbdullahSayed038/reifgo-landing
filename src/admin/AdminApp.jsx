@@ -31,6 +31,7 @@ import ResetPassword from "./pages/ResetPassword.jsx";
 import Staff from "./pages/Staff.jsx";
 import Activity from "./pages/Activity.jsx";
 import NotFound from "./pages/NotFound.jsx";
+import Newsletter from "./pages/Newsletter.jsx";
 
 // The CMS. Mounted lazily at /admin/* — see src/App.jsx.
 export default function AdminApp() {
@@ -68,6 +69,7 @@ export default function AdminApp() {
             <Route path="insights/new" element={<InsightForm />} />
             <Route path="insights/:id" element={<InsightForm />} />
             <Route path="categories" element={<Categories />} />
+            <Route path="newsletter" element={<Newsletter />} />
             <Route path="summit" element={<Summit />} />
             <Route path="summit/invitations" element={<SummitInvitations />} />
             {/* Who can open each page: canOpen() in api.js, applied in AdminLayout. */}

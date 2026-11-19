@@ -21,7 +21,7 @@ const ROUTES = [
     title: "Insights | REIFGO",
     description: "Market news, guides and interviews from the REIFGO team.",
   }],
-  [/^\/forum\/?$/, {
+  [/^\/(forum|events)\/?$/, {
     title: "Global Real Estate Investment Forum | REIFGO",
     description: "REIFGO's annual forum bringing developers and investors together. Request your invitation.",
   }],

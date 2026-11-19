@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, getSession, isReifgoTier, uploadImage, uploadPdf } from "../api.js";
 import FormField from "../components/FormField.jsx";
+import Switch from "../components/Switch.jsx";
 import RowListEditor from "../components/RowListEditor.jsx";
 import IconPicker, { IconPreview, IconSelect } from "../components/IconPicker.jsx";
 import Modal from "../components/Modal.jsx";
@@ -37,6 +38,8 @@ const EMPTY = {
   sustainability_rating: "",
   overview: "",
   status: "active",
+  // Sample listing: the app shows a DEMO watermark (Syed, Nov 18).
+  is_demo: false,
   media: [],
   // The developer's brochure PDF (Oct 26): { url, name, size } or null.
   brochure: null,
@@ -155,6 +158,7 @@ export default function PropertyForm() {
             sustainability_rating: p.sustainability_rating ?? "",
             overview: p.overview ?? "",
             status: p.status,
+            is_demo: !!p.is_demo,
             media: (p.media ?? []).map((m) => ({ url: m.url, type: m.type })),
             brochure: p.brochure_url
               ? { url: p.brochure_url, name: p.brochure_name ?? "Brochure.pdf", size: p.brochure_size ?? null }
@@ -334,6 +338,7 @@ export default function PropertyForm() {
       sustainability_rating: num(form.sustainability_rating),
       overview: str(form.overview),
       status: form.status,
+      is_demo: !!form.is_demo,
       media: form.media
         .filter((m) => m.url.trim())
         .map((m, i) => ({ url: m.url.trim(), type: m.type || "image", display_order: i })),
@@ -554,6 +559,14 @@ export default function PropertyForm() {
       <form className="adm-form" onSubmit={submit} noValidate>
         <section className="adm-panel">
           <header className="adm-panel__head"><h2>Details</h2></header>
+          <div style={{ padding: "0 20px" }}>
+            <Switch
+              label="Demo listing"
+              description="Shows a DEMO watermark in the app. Every demo listing is removed on go-live day."
+              checked={form.is_demo}
+              onChange={set("is_demo")}
+            />
+          </div>
           <div className="adm-form-grid">
             <FormField label="Name" name="name" required value={form.name} onChange={set("name")} span={2} error={fieldError("name")} />
             {!isDeveloperAccount && (

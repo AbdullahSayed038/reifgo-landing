@@ -1,4 +1,5 @@
 import Icon from "./Icon.jsx";
+import { NEWSLETTER_CONSENT, subscribeNewsletter } from "../lib/contentApi.js";
 import "./ServicesFooter.css";
 import { useState } from "react";
 import FooterLink from "./FooterLink.jsx";
@@ -19,6 +20,7 @@ const SOCIAL = [
 // tone="dark" is the teal footer the Forum frame uses (Figma 198:713).
 export default function ServicesFooter({ tone = "light" }) {
   const [newsNotice, setNewsNotice] = useState("");
+  const [newsOptIn, setNewsOptIn] = useState(false);
   return (
     <footer className={`sftr${tone === "dark" ? " sftr--dark" : ""}`}>
       <div className="sftr__inner container">
@@ -88,15 +90,24 @@ export default function ServicesFooter({ tone = "light" }) {
             </p>
             <form
               className="sftr__form"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
-                // No newsletter service is connected yet; say so rather than
-                // appear to subscribe and quietly drop the address.
-                setNewsNotice("Newsletter delivery isn't connected yet — no address has been stored.");
+                // Stored with the opt-in; sending gets connected later (Syed, Nov 18).
+                if (!newsOptIn) return setNewsNotice("Please tick the box to sign up.");
+                const email = e.currentTarget.elements.namedItem("news-email").value.trim();
+                try {
+                  await subscribeNewsletter(email);
+                  setNewsNotice("Thank you, you're signed up.");
+                  setNewsOptIn(false);
+                  e.target.reset();
+                } catch (err) {
+                  setNewsNotice(err.message);
+                }
               }}
             >
               <input
                 type="email"
+                name="news-email"
                 required
                 className="sftr__input"
                 placeholder="Email Address"
@@ -106,6 +117,10 @@ export default function ServicesFooter({ tone = "light" }) {
                 <Icon name="arrowRight" size={15} />
               </button>
             </form>
+            <label className="sftr__optin">
+              <input type="checkbox" checked={newsOptIn} onChange={(e) => setNewsOptIn(e.target.checked)} />
+              <span>{NEWSLETTER_CONSENT}</span>
+            </label>
             {newsNotice && (
               <p className="sftr__news-text" role="status">
                 {newsNotice}

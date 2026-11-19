@@ -13,7 +13,7 @@ export const LINKS = [
   { label: "Services", to: "/services" },
   { label: "AI Advisor", to: "/advisor" },
   { label: "Insights", to: "/insights" },
-  { label: "Forum", to: "/forum" },
+  { label: "Events", to: "/forum" },
 ];
 
 export default function Header({ active = "Platform", cta = "Invest Now" }) {

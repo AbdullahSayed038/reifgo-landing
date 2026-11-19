@@ -4,7 +4,7 @@ import { sendChat } from "../lib/chatApi.js";
 import "./AdvisorChat.css";
 import { APP_WEB_URL } from "../lib/siteLinks.js";
 
-const CHIPS = ["Market Pulse: London", "Risk Assessment", "Portfolio Rebalance"];
+const CHIPS = ["Market Pulse: London", "Risk Assessment", "Yields in Dubai"];
 
 // The rich "Institutional Insights" card is the seeded first exchange, kept
 // as demo content. It names no listings: the website shows none (Syed,

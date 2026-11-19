@@ -33,3 +33,11 @@
   margin-top: var(--sp-1);
   padding: 1.25rem 3rem; /* 20px 48px */
 }
+
+.scta__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}

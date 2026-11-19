@@ -8,10 +8,8 @@ const INVESTOR_POINTS = [
   "Simplified cross-border transaction infrastructure and compliance support.",
 ];
 
-const STATS = [
-  { value: "50k+", label: "Verified Leads" },
-  { value: "45+", label: "Countries Covered" },
-];
+// Plain claims we can back up (Syed, Nov 18). Numbers come back when we can show them.
+const STATS = [{ value: "Every enquiry", label: "Called and qualified by our team" }];
 
 export default function MarketProfiles() {
   return (

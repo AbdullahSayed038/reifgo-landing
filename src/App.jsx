@@ -87,6 +87,7 @@ export default function App() {
           <Route path="/insights" element={<Insights />} />
           <Route path="/insights/:slug" element={<InsightArticle />} />
           <Route path="/forum" element={<ForumPage />} />
+          <Route path="/events" element={<ForumPage />} />
           {/* No listings on the website (Syed, Oct 27): the app is where
               investing happens. Old shared links open the listing in the app. */}
           <Route path="/property/:id" element={<AppListingRedirect />} />
