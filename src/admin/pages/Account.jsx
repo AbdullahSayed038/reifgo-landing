@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, AREAS, accessTitle, updateSessionName } from "../api.js";
+import { api, AREAS, accessTitle, updateSessionName, updateSessionToken } from "../api.js";
 import FormField from "../components/FormField.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { fmtDate } from "../contentUtils.js";
@@ -60,9 +60,10 @@ export default function Account() {
     if (pw.next !== pw.confirm) return toast.error("The two new passwords don't match");
     setBusy(true);
     try {
-      await api.post("/admin/me/password", { current_password: pw.current, new_password: pw.next });
+      const res = await api.post("/admin/me/password", { current_password: pw.current, new_password: pw.next });
+      updateSessionToken(res?.access_token);
       setPw({ current: "", next: "", confirm: "" });
-      toast.success("Password changed");
+      toast.success("Password changed. Other devices are signed out.");
     } catch (err) {
       toast.error(err.message);
     }

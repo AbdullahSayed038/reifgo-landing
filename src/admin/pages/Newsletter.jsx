@@ -19,7 +19,12 @@ export default function Newsletter() {
 
   const exportCsv = () => {
     const lines = [["email", "source", "consented_at", "consent_text"], ...(rows ?? []).map((r) => [r.email, r.source, r.consented_at, r.consent_text])];
-    const csv = lines.map((l) => l.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    // A cell starting with = + - @ would run as a formula in Excel, so it gets a leading '.
+    const cell = (v) => {
+      const t = String(v ?? "");
+      return `"${(/^[=+\-@\t\r]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`;
+    };
+    const csv = lines.map((l) => l.map(cell).join(",")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = "reifgo-newsletter.csv";

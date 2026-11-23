@@ -319,6 +319,13 @@ export async function login(username, password) {
   return session;
 }
 
+/** After changing your own password the server signs out other sessions and sends this one a fresh token. */
+export function updateSessionToken(token) {
+  const session = getSession();
+  if (!session || !token) return;
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...session, token }));
+}
+
 /** Keeps the sidebar name in step after it's edited in Account settings. */
 export function updateSessionName(name) {
   const session = getSession();
