@@ -6,6 +6,8 @@ import Switch from "../components/Switch.jsx";
 import RowListEditor from "../components/RowListEditor.jsx";
 import IconPicker, { IconPreview, IconSelect } from "../components/IconPicker.jsx";
 import Modal from "../components/Modal.jsx";
+import BrochureAutofillReview from "../components/BrochureAutofillReview.jsx";
+import { applyDraft, brochureUploadId, draftChanges, readBrochure } from "../brochureAutofill.js";
 import { mapServerErrors, summarise, validateProperty } from "../propertyValidation.js";
 import { APP_PROPERTY_URL } from "../leadUtils.js";
 
@@ -234,6 +236,29 @@ export default function PropertyForm() {
       toast.error(err.message);
     }
     setUploadingBrochure(false);
+  };
+
+  // Brochure autofill: the server reads the PDF, the person picks what to take.
+  const brochureId = brochureUploadId(form.brochure?.url);
+  const [readingBrochure, setReadingBrochure] = useState(false);
+  const [autofill, setAutofill] = useState(null); // { draft, notes, changes }
+
+  const onReadBrochure = async () => {
+    setReadingBrochure(true);
+    try {
+      const { draft, review_notes } = await readBrochure(brochureId);
+      setAutofill({ draft, notes: review_notes ?? [], changes: draftChanges(form, draft) });
+    } catch (err) {
+      toast.error(err.message);
+    }
+    setReadingBrochure(false);
+  };
+
+  const onApplyAutofill = (keys) => {
+    const known = new Set(amenityOptions.map((o) => o.label.toLowerCase()));
+    setForm((f) => applyDraft(f, autofill.draft, keys, known));
+    setAutofill(null);
+    toast.success(`Filled ${keys.length} field${keys.length === 1 ? "" : "s"} from the brochure. Check them, then save.`);
   };
 
   const onFilesPicked = async (e) => {
@@ -798,6 +823,17 @@ export default function PropertyForm() {
                 <strong>{form.brochure.name}</strong>
                 <span>{form.brochure.size ? fmtBytes(form.brochure.size) : "Size unknown"}</span>
               </span>
+              {brochureId && (
+                <button
+                  type="button"
+                  className="adm-btn adm-btn--primary adm-btn--sm"
+                  disabled={readingBrochure}
+                  aria-busy={readingBrochure}
+                  onClick={onReadBrochure}
+                >
+                  {readingBrochure ? "Reading brochure…" : "Fill from brochure"}
+                </button>
+              )}
               <a className="adm-btn adm-btn--ghost adm-btn--sm" href={form.brochure.url} target="_blank" rel="noopener noreferrer">
                 View ↗
               </a>
@@ -1044,6 +1080,14 @@ export default function PropertyForm() {
           </button>
         </footer>
       </form>
+      {autofill && (
+        <BrochureAutofillReview
+          changes={autofill.changes}
+          notes={autofill.notes}
+          onApply={onApplyAutofill}
+          onClose={() => setAutofill(null)}
+        />
+      )}
       {amenityEdit && (
         <Modal
           title={amenityEdit.id ? `Edit ${amenityEdit.label}` : "Add to the amenity list"}
