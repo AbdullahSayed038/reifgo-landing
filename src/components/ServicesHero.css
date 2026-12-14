@@ -57,6 +57,7 @@
   line-height: 1.125; /* 90px */
   letter-spacing: -0.03em;
   color: #001f29; /* near-black navy (Figma) */
+  text-transform: uppercase; /* Figma 37:2028 sets it in capitals */
 }
 
 .shero__lead {

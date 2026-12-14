@@ -34,7 +34,7 @@ export default function Forum() {
     <section className="forum section">
       <div className="forum__inner container">
         <header className="forum__head" data-reveal>
-          <p className="eyebrow">Events</p>
+          <p className="eyebrow">Flagship Event</p>
           <h2 className="heading h2 forum__title">
             The Global Real Estate Investment Forum
           </h2>
