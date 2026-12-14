@@ -1,0 +1,12 @@
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+.stores .placeholder {
+  flex-basis: 100%;
+  text-align: left;
+}
