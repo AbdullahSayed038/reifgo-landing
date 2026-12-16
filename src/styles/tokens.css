@@ -39,7 +39,7 @@
   --font-body: "Inter", system-ui, sans-serif;
 
   /* ---- Type scale (rem = Figma px ÷ 16) ---- */
-  --fs-hero: clamp(2.5rem, calc(2.5rem + (100vw - 24.375rem) * 0.04494), 5rem); /* 40 → 80 */
+  --fs-hero: clamp(2rem, calc(2rem + (100vw - 24.375rem) * 0.05393), 5rem); /* 32 → 80 (phone 107:1021, desktop 1:209) */
   --fs-h2: clamp(2rem, calc(2rem + (100vw - 24.375rem) * 0.01798), 3rem); /* 32 → 48 */
   --fs-h2-sm: clamp(2rem, calc(2rem + (100vw - 24.375rem) * 0.01124), 2.625rem); /* 32 → 42 — About heading */
   --fs-h3: clamp(1.5rem, calc(1.5rem + (100vw - 24.375rem) * 0.00899), 2rem); /* 24 → 32 */

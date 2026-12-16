@@ -61,11 +61,22 @@
     transform: translateX(0);
   }
 
-  /* ---- Hero: same video banner as desktop, just shorter, with full-width
-     stacked buttons ---- */
+  /* ---- Headings: the phone frame (Figma 107:912) sets every heading in
+     Manrope SemiBold with almost no negative tracking ---- */
+  .heading {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- Hero: same video banner as desktop, with Figma 107:1014's phone
+     height and padding and full-width stacked buttons ---- */
   .hero {
-    padding-block: 3.5rem;
-    min-height: 0;
+    padding-block: 6.03rem; /* 96.5px */
+    min-height: 46.9375rem; /* 751px */
+  }
+  .hero .hero__title {
+    line-height: 1.25; /* 40px on 32px */
+    letter-spacing: -0.01em;
   }
   .hero__copy {
     max-width: none;
@@ -85,7 +96,7 @@
 
   /* ---- About ---- */
   .about__inner {
-    gap: 3.5rem;
+    gap: 4rem; /* 64px — Figma 107:1040 */
   }
   .about__intro {
     grid-template-columns: 1fr;
@@ -99,7 +110,7 @@
 
   /* ---- Structural Expertise ---- */
   .svc__inner {
-    gap: 2.5rem;
+    gap: 4rem; /* 64px — Figma 107:915 */
   }
   .svc__head {
     flex-direction: column;
@@ -119,6 +130,9 @@
     align-items: flex-start;
     gap: var(--sp-3);
   }
+  .rsh__inner {
+    gap: 2rem; /* 32px — Figma 107:984 */
+  }
   .rsh__grid {
     grid-template-columns: 1fr;
   }
@@ -126,17 +140,28 @@
   /* ---- REIFGO AI ---- */
   .ai__grid {
     grid-template-columns: 1fr;
+    gap: 4rem; /* 64px — Figma 107:1069 */
   }
 
   /* ---- Market profiles (Investors / Developers) ---- */
   .mp__grid {
     grid-template-columns: 1fr;
+    gap: 6rem; /* 96px between investors and developers — Figma 107:1183 */
+  }
+  .mp__col--offset {
+    padding-top: 0;
   }
   .mp__stats {
     gap: 1.5rem;
   }
 
   /* ---- Global Forum ---- */
+  .forum__inner {
+    gap: 4rem; /* 64px — Figma 107:1131 */
+  }
+  .forum__head {
+    gap: var(--sp-1); /* 8px */
+  }
   .forum__grid {
     grid-template-columns: 1fr;
   }
