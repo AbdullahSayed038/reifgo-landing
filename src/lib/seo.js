@@ -25,6 +25,26 @@ const ROUTES = [
     title: "Global Real Estate Investment Forum | REIFGO",
     description: "REIFGO's annual forum bringing developers and investors together. Request your invitation.",
   }],
+  [/^\/about\/?$/, {
+    title: "About | REIFGO",
+    description: "REIFGO is a unique, boutique real estate brokerage: honest advice for buyers, investors, developers and home owners.",
+  }],
+  [/^\/developers\/?$/, {
+    title: "For Developers | REIFGO",
+    description: "REIFGO helps Master Developers reach the right clients through our platform, events, roadshows, webinars and the annual forum.",
+  }],
+  [/^\/investors\/?$/, {
+    title: "For Investors and Buyers | REIFGO",
+    description: "Looking for the right investment opportunity? Visit the REIFGO app.",
+  }],
+  [/^\/home-owners\/?$/, {
+    title: "For Home Owners | REIFGO",
+    description: "Sell or lease your property with REIFGO. Request a valuation.",
+  }],
+  [/^\/contact\/?$/, {
+    title: "Contact | REIFGO",
+    description: "Contact REIFGO by phone, WhatsApp or email, or send us a message.",
+  }],
   [/^\/(privacy|terms|disclaimers|cookies)\/?$/, { title: "Legal | REIFGO", description: DEFAULT_DESCRIPTION }],
 ];
 

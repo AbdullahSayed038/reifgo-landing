@@ -9,6 +9,11 @@ import ForumPage from "./pages/ForumPage.jsx";
 import ChatWidget from "./components/ChatWidget.jsx";
 import { LeadModalProvider } from "./components/LeadModal.jsx";
 import LegalPage from "./pages/LegalPage.jsx";
+import AboutPage from "./pages/About.jsx";
+import DevelopersPage from "./pages/Developers.jsx";
+import InvestorsPage from "./pages/Investors.jsx";
+import HomeOwnersPage from "./pages/HomeOwners.jsx";
+import ContactPage from "./pages/Contact.jsx";
 import AppListingRedirect from "./pages/AppListingRedirect.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import { setRouteMeta } from "./lib/seo.js";
@@ -83,6 +88,11 @@ export default function App() {
         <Routes location={shown}>
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Services />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/developers" element={<DevelopersPage />} />
+          <Route path="/investors" element={<InvestorsPage />} />
+          <Route path="/home-owners" element={<HomeOwnersPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/advisor" element={<Advisor />} />
           <Route path="/insights" element={<Insights />} />
           <Route path="/insights/:slug" element={<InsightArticle />} />

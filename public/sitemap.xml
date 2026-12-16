@@ -3,6 +3,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://reifgo-landing.vercel.app/</loc><priority>1.0</priority></url>
   <url><loc>https://reifgo-landing.vercel.app/services</loc><priority>0.8</priority></url>
+  <url><loc>https://reifgo-landing.vercel.app/about</loc><priority>0.8</priority></url>
+  <url><loc>https://reifgo-landing.vercel.app/developers</loc><priority>0.8</priority></url>
+  <url><loc>https://reifgo-landing.vercel.app/investors</loc><priority>0.8</priority></url>
+  <url><loc>https://reifgo-landing.vercel.app/home-owners</loc><priority>0.8</priority></url>
+  <url><loc>https://reifgo-landing.vercel.app/contact</loc><priority>0.8</priority></url>
   <url><loc>https://reifgo-landing.vercel.app/insights</loc><priority>0.8</priority></url>
   <url><loc>https://reifgo-landing.vercel.app/forum</loc><priority>0.8</priority></url>
   <url><loc>https://reifgo-landing.vercel.app/advisor</loc><priority>0.5</priority></url>
