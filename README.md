@@ -62,3 +62,29 @@ footer that matches its Figma (`Footer` = cities, `ServicesFooter` = newsletter,
   of placeholder gradients are light interpretations of flat fills; everything
   else mirrors the Figma tokens, spacing, and placement.
 ```
+
+## Run with Docker (any server)
+
+The site is a static build served by nginx, so it runs anywhere Docker does. Needs Docker with the Compose plugin.
+
+```bash
+cp .env.example .env              # fill in values; never commit .env
+docker compose up -d --build      # site on http://SERVER:8080
+docker compose logs -f web
+docker compose down
+```
+
+| Variable | Needed for | Notes |
+| --- | --- | --- |
+| `VITE_API_URL` | chat, content, admin dashboard | The only one set in Vercel today. Baked in at build time. |
+| `VITE_DEMO` | optional | `1` runs the admin dashboard on dummy data. |
+| `VITE_GA_ID` | optional | Google Analytics; empty means none. |
+| `PORT` | compose only | Host port, default 8080. |
+
+Notes:
+
+- `VITE_*` values are baked in at build time, so rebuild (`--build`) after changing them.
+- `docker/nginx.conf` mirrors `vercel.json` (React Router fallback, security headers, `noindex` on `/admin`). Change both together.
+- Nothing here depends on Vercel: no serverless functions, edge functions, cron or Vercel storage.
+- The containers speak plain HTTP. Put a reverse proxy with HTTPS (Caddy, nginx, Traefik) in front for a public domain.
+- `og:image` in `index.html` points at `reifgo-landing.vercel.app`; change it when the site moves to its own domain.
