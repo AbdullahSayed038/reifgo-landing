@@ -8,6 +8,8 @@ import IconPicker, { IconPreview, IconSelect } from "../components/IconPicker.js
 import Modal from "../components/Modal.jsx";
 import BrochureAutofillReview from "../components/BrochureAutofillReview.jsx";
 import { applyDraft, brochureUploadId, draftChanges, readBrochure } from "../brochureAutofill.js";
+
+const BROCHURE_AUTOFILL_ON = import.meta.env.VITE_BROCHURE_AUTOFILL === "1";
 import { mapServerErrors, summarise, validateProperty } from "../propertyValidation.js";
 import { APP_PROPERTY_URL } from "../leadUtils.js";
 
@@ -239,7 +241,8 @@ export default function PropertyForm() {
   };
 
   // Brochure autofill: the server reads the PDF, the person picks what to take.
-  const brochureId = brochureUploadId(form.brochure?.url);
+  // Off until the server's ANTHROPIC_API_KEY is set; then set VITE_BROCHURE_AUTOFILL=1.
+  const brochureId = BROCHURE_AUTOFILL_ON ? brochureUploadId(form.brochure?.url) : null;
   const [readingBrochure, setReadingBrochure] = useState(false);
   const [autofill, setAutofill] = useState(null); // { draft, notes, changes }
 
